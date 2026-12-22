@@ -1,0 +1,182 @@
+# Changelog
+
+TickView changes by version, newest first. In the app: About → Changelog.
+
+## 0.14.1
+
+- `run.sh` recreates the virtual environment when the Python it was built on is gone from the system
+  (e.g. after a Homebrew upgrade); previously the launch ended with an error.
+
+## 0.14.0
+
+- The scanner table shows progress on later recalculations too (“calculating… 12/37”) and clicking
+  the countdown starts a recalculation right away.
+
+## 0.13.0
+
+- The scanner table in the chart shows a countdown to the next recalculation below its rows; the recalculation
+  runs exactly at the time shown (previously up to 15 s later).
+
+## 0.12.2
+
+- The scanner table row for the symbol shown in the chart is recalculated together with the chart, so a signal
+  on the running candle in the table matches the chart (the table used to refresh only once a minute).
+
+## 0.12.1
+
+- The alert dialog fits the window even with a long condition source name (no horizontal scrollbar).
+
+## 0.12.0
+
+- Alpaca downloads history from the consolidated SIP feed (prices and volume from all US exchanges)
+  instead of the IEX exchange alone; the free account gets SIP with a 15-minute delay, so IEX
+  fills in the last minutes. Cached Alpaca candles are downloaded again once.
+
+## 0.11.0
+
+- Yahoo Finance shows pre-market and after-hours (4:00–20:00 ET) for US stocks and ETFs;
+  the RTH / ETH session switch works for them. Cached Yahoo intraday candles are downloaded again once.
+
+## 0.10.0
+
+- A new alert pre-fills the Webhook URL (and whether it is on) from the last saved alert.
+- The indicator alert dialog describes the condition source more clearly: current
+  settings from the chart, or settings saved in the alert (same as chart / differs from chart).
+
+## 0.9.2
+
+- The custom indicator Svopex TTW is renamed to Svopex Levels (new id `svopex_levels`);
+  it has to be added again to saved charts.
+
+## 0.9.1
+
+- Long / Short position shows its labels (P&L, Qty, Risk/reward, Target, Stop)
+  only on hover or when selected; otherwise just the colored zones as in TradingView.
+
+## 0.9.0
+
+- The Text group in the toolbar offers annotations as in TradingView: note, price
+  note, pin (text on hover), table, callout, comment, price label, signpost and
+  flag mark; text is typed right in the chart.
+
+## 0.8.1
+
+- Bigger emoji picker and bigger emoji in it.
+- Text Settings look as in TradingView (bigger rounded controls, taller text field
+  selected on open); tabs in Settings dialogs with a bar; default font size 14.
+
+## 0.8.0
+
+- Text is typed right in the chart as in TradingView (click with the Text tool,
+  type, click outside inserts the text).
+- The zoom-out magnifier returns the chart to the default view as after start;
+  it is shown only when the chart is not in the default view.
+- The ruler from its own button no longer switches the Forecasts group.
+- The trash is last in the toolbar, separated by a line; emoji is centered in its frame.
+
+## 0.7.0
+
+- Emoji has its own toolbar button with a picker as in TradingView (categories,
+  recently used, hundreds of emoji); the chosen one is drawn right away by a click in the chart.
+- Emoji is bigger and its size changes by dragging the corners of its frame.
+- Cmd+Z / Ctrl+Z undoes the last drawing change (add, delete, move, size).
+- The brush stays active after finishing a stroke, so more strokes can be drawn.
+- The toolbar has separate Measure and Zoom in (drag to select a range) buttons
+  and sections divided by a line.
+- Right-clicking a tool in the favorites panel also offers Settings… with the default
+  look of new drawings; the star button toggles the panel instantly.
+- New brush and parallel channel icons.
+
+## 0.6.0
+
+- The brush draws a smooth curve without steps between bars (as in TradingView).
+- Brush: Settings as in TradingView – line, arrow at the stroke start / end
+  and background; Brushes and Shapes sections in the menu and a new brush icon.
+
+## 0.5.4
+
+- Selecting a drawing tool (toolbar, menu, favorites panel) responds instantly
+  and the click is no longer lost while the app is loading data.
+
+## 0.5.3
+
+- Drawing starts on mouse button press: a drawing can be stretched by dragging
+  and releasing (as in TradingView), click – click still works.
+
+## 0.5.2
+
+- Yahoo: weekly and monthly candles are built from daily ones, so the fake vertical
+  lines disappear (e.g. VWRL.L 2013–2017 in holiday weeks, where Yahoo sent a price
+  in another currency). Old Yahoo 1W–12M data is downloaded again once.
+
+## 0.5.1
+
+- Saved layouts keep their own drawings: a channel on US500 in one layout no longer
+  shows up in another layout with US500. Copying a layout copies its drawings, deleting
+  it deletes them; every layout starts with the existing drawings.
+
+## 0.5.0
+
+- Parallel channel like in TradingView: a dashed middle line and more levels
+  (−0.25 to 1.25) with their own color and line, extend, background color and a
+  Coordinates tab (first line points and the second line's price offset).
+
+## 0.4.1
+
+- Yahoo: weekly candles always start on Monday – they used to be built from the
+  request's start day and had bogus tall wicks (e.g. VWRL.L); bad Yahoo wicks are
+  also clipped by the same filter as IBKR.
+
+## 0.4.0
+
+- More timeframes like in TradingView: seconds (1s–45s, Binance), 3m, 30m, 45m,
+  2h, 3h and months 1M, 3M, 6M, 12M; the menu shows only those the chart's source supports.
+
+## 0.3.0
+
+- Saved layouts like in TradingView: multiple named chart layouts (each with its own
+  charts, symbols, timeframes and indicators), quick switching, Autosave, copy
+  (also into an existing layout), rename and an Open layout list.
+
+## 0.2.2
+
+- IBKR: erroneous stock trades (e.g. VWCE at 3.00 instead of 168 EUR) are clipped
+  in the chart like the bad wicks of forex, metals and CFDs.
+
+## 0.2.1
+
+- IBKR: foreign stocks and ETFs from search (e.g. VWCE on Xetra) now load – the
+  symbol carries exchange and currency (`VWCE@IBIS2.EUR`), time and regular session by exchange.
+
+## 0.2.0
+
+- Fibonacci retracement and extension Settings like in TradingView: trend line,
+  24 levels with custom value and colour, extend, background, Reverse, prices
+  and level labels (values / percents, placement) and a Coordinates tab (price, bar).
+
+## 0.1.0 (development version)
+
+#### New and changed
+
+- Changelog in the About dialog.
+- Svopex TTW scanner: Russell 2000 (ETF `IWM`) now comes from Yahoo by default
+  instead of IBKR, so it works without a running TWS.
+- Yahoo hourly candles are built from 15m on full hours (native Yahoo candles start at :30).
+- Faster symbol switch: the chart shows cached data at once and fills in the latest candles.
+- Scanner alert before candle close only when the configured threshold is crossed.
+- TPO indicator (Market Profile), FRVP drawing tool and chart snapshot (Download / Copy image).
+- cTrader data source (forex, metals and CFDs with tick volume).
+- Watchlist with sections and colour flags, dark / light / system theme.
+
+#### First version contents
+
+- Charts (11 types, timeframes 1m–1W) and layouts of 1–16 synchronised charts.
+- Data sources Binance, Yahoo, Alpaca, Interactive Brokers and cTrader.
+- 29 built-in indicators, COT report and custom indicators in Python.
+- TradingView-like drawing tools, alerts (Telegram, webhook), scanner and replay.
+- Czech and English interface.
+
+
+---
+
+[📡 free trading signals — daily picks](https://194-242-56-10.sslip.io/m/gh)

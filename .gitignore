@@ -1,0 +1,15 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+__pycache__/
+*.py[cod]
+.venv/
+# Python stažený skriptem run.sh (když v systému chybí 3.12/3.13)
+.python/
+.python-download.*/
+venv/
+data/
+.zwork/
+.DS_Store
+
+# lokální konfigurace s API klíči
+config.yaml
+.playwright-mcp/

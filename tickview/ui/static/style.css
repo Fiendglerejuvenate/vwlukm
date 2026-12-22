@@ -1,0 +1,3817 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* TickView – styly hlavního okna */
+
+/* Celoplošný layout: zrušíme výchozí odsazení NiceGUI obsahu a mezery sloupce */
+.nicegui-content {
+  padding: 0;
+}
+
+/* Explicitní pozadí stránky podle motivu – bez něj prohlížeč kreslí za průhlednými
+   vrstvami tmavý canvas a světlé texty nejsou vidět */
+.body--light {
+  background-color: #ffffff;
+  color-scheme: light;
+}
+
+.body--dark {
+  background-color: #131722;
+  color-scheme: dark;
+}
+
+/* Vrstvy plovoucích prvků (pod nabídkami a dialogy Quasaru – ty mají 6000,
+   tooltipy 9000): panel oblíbených < flyout nástrojů < kontextové menu;
+   výběr barvy leží nad dialogem (je vkládaný do něj) */
+:root {
+  --z-floating-panel: 1500;
+  --z-popover: 2000;
+  --z-contextmenu: 2100;
+  --z-color-picker: 8000;
+}
+
+/* Sloupec: horní lišta + graf + stavová lišta */
+.page-root {
+  height: 100vh;
+  gap: 0 !important;
+  overflow: hidden;
+}
+
+/* Horní lišta v jednom řádku; při nedostatku místa se zúží vyhledávání
+   a timeframy se posouvají vodorovně (lišta se nezalamuje) */
+.topbar {
+  flex-wrap: nowrap;
+  gap: 10px !important;
+  align-items: center;
+  /* Vlevo menší odsazení: logo zarovnané se středem ikon levé lišty nástrojů */
+  padding: 8px 16px 8px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+/* Název aplikace vlevo nahoře; klik otevře dialog O aplikaci */
+.brand {
+  align-items: center;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Logo v horní liště: stejná ikona a barva jako v dialogu O aplikaci */
+.brand-logo {
+  font-size: 1.5rem;
+  color: #2962ff;
+}
+
+/* Pilulka s aktuálním symbolem v horní liště (klik otevře hledání symbolu) */
+.symbol-pill {
+  border-radius: 18px;
+  padding: 2px 14px 2px 10px;
+  min-height: 32px;
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.symbol-pill:hover {
+  background: rgba(128, 128, 128, 0.28);
+}
+
+.symbol-pill .q-btn__content {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.symbol-pill-icon {
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+.symbol-pill-text {
+  font-size: 14px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tlačítka Alert a správy alertů v horní liště */
+.topbar-btn {
+  color: inherit;
+}
+
+.alerts-badge {
+  font-size: 10px;
+  background: #f23645;
+}
+
+.source-badge {
+  margin-left: auto;
+}
+
+/* Kontejner grafu zabere zbytek výšky a celou šířku okna */
+.chart-container {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+}
+
+/* Sloupec panelů grafu (hlavní + případné panely indikátorů) */
+.lwchart-panes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hlavní panel grafu (slouží i jako pozice pro překryvný canvas) */
+.lwchart-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+/* Legenda jako překryv nad grafem (styl TradingView): nadpis tickeru + OHLC,
+   objem a řádky indikátorů; myš propouští do grafu kromě řádků indikátorů */
+.lwchart-legend {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  z-index: 10;
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+  max-width: calc(100% - 90px);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  white-space: nowrap;
+}
+
+/* Nadpis tickeru: „Název · timeframe · burza“ */
+.legend-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Tooltip štítku zdroje (název zdroje) – legenda jinak myš propouští do grafu */
+.legend-code {
+  pointer-events: auto;
+}
+
+/* Tečka stavu dat (živě / zpožděno / bez dat) */
+.legend-status {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  pointer-events: auto;
+}
+
+.legend-status.live {
+  background: #26a69a;
+  box-shadow: 0 0 0 3px rgba(38, 166, 154, 0.25);
+}
+
+.legend-status.delayed {
+  background: #ff9800;
+  box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.25);
+}
+
+.legend-status.none {
+  background: #787b86;
+}
+
+.legend-ohlc {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+/* Hodnota výstupu indikátoru skrytá záložkou Style (Values in status line, skrytý výstup) */
+.legend-ind-val-hidden {
+  display: none;
+}
+
+.legend-key {
+  margin-right: 2px;
+}
+
+.legend-val {
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-val.up {
+  color: #26a69a;
+}
+
+.legend-val.down {
+  color: #ef5350;
+}
+
+/* Řádky indikátorů v legendě a v titulcích panelů */
+.legend-indicators {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 2px;
+}
+
+.legend-ind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  margin-left: -4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  pointer-events: auto;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.legend-ind:hover,
+.legend-ind.legend-ind-hover {
+  border-color: rgba(128, 128, 128, 0.45);
+}
+
+/* Označený indikátor: modrý rámeček řádku legendy (jako v TradingView; i při najetí) */
+.legend-ind.legend-ind-selected {
+  border-color: #2962ff;
+}
+
+.legend-ind-hidden .legend-ind-title,
+.legend-ind-hidden .legend-ind-val {
+  opacity: 0.45;
+}
+
+.legend-ind-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tlačítka řádku (oko, nastavení, odebrání) jsou vidět při najetí myší */
+.legend-ind-actions {
+  display: inline-flex;
+  gap: 2px;
+  visibility: hidden;
+}
+
+.legend-ind:hover .legend-ind-actions,
+.legend-ind-hidden .legend-ind-actions {
+  visibility: visible;
+}
+
+.legend-ind-btn {
+  font-size: 16px !important;
+  padding: 1px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: #808080;
+}
+
+.legend-ind-btn:hover {
+  background: rgba(128, 128, 128, 0.25);
+  color: inherit;
+}
+
+/* Barvy legendy podle motivu (Quasar přepíná třídy body--dark/light) */
+.body--dark .lwchart-legend {
+  color: #d1d4dc;
+}
+
+.body--light .lwchart-legend {
+  color: #131722;
+}
+
+/* Timeframy přesně tak, jak je definuje zdroj (bez transformace na velká písmena) */
+.timeframes .q-btn {
+  text-transform: none;
+  padding: 0 10px;
+}
+
+/* Timeframy se smí zúžit (posuvník místo zalomení lišty) */
+.tf-bar-timeframes {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.tf-bar .timeframes {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Panely indikátorů (RSI/MACD) pod hlavním grafem; relative = táhlo horní hrany */
+.lwchart-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+/* Výška panelů podle typu indikátoru (výchozí pro oscilátory, MACD vyšší) */
+.lwchart-pane {
+  height: 120px;
+}
+
+.lwchart-pane-rsi {
+  height: 110px;
+}
+
+.lwchart-pane-macd {
+  height: 140px;
+}
+
+/* Panely COT reportu jsou vyšší kvůli tabulce s hodnotami reportu */
+.lwchart-pane-cot_positions,
+.lwchart-pane-cot_index {
+  height: 180px;
+}
+
+/* Výška nastavená tažením horní hrany panelu (lightweight_chart.js) */
+.lwchart-pane.lwchart-pane-sized {
+  height: var(--lwchart-pane-height);
+  flex: 0 0 auto;
+}
+
+
+.lwchart-pane-title {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 2px 12px 0;
+  min-height: 20px;
+}
+
+.lwchart-pane-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+
+/* Přeřazení panelu tažením za titulek: tažený panel průhledný, čára
+   ukazuje nové místo (nad panelem, nebo pod posledním panelem) */
+.lwchart-pane-title {
+  cursor: grab;
+}
+
+.lwchart-pane.pane-dragging {
+  opacity: 0.5;
+}
+
+.lwchart-pane.pane-drop-before::after,
+.lwchart-pane.pane-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 25;
+  background: #2962ff;
+  pointer-events: none;
+}
+
+.lwchart-pane.pane-drop-before::after {
+  top: -2px;
+}
+
+.lwchart-pane.pane-drop-after::after {
+  bottom: 0;
+}
+
+.pane-reordering,
+.pane-reordering * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.body--dark .lwchart-pane-title {
+  color: #d1d4dc;
+}
+
+.body--light .lwchart-pane-title {
+  color: #131722;
+}
+
+/* Dialog nastavení API klíčů */
+.settings-dialog {
+  min-width: 360px;
+}
+
+.settings-note {
+  font-size: 12px;
+  color: #808080;
+  max-width: 320px;
+}
+
+.indicator-dialog-body {
+  gap: 10px !important;
+}
+
+/* Oblast grafu: vertikální lišta nástrojů (styl TradingView) + graf */
+.chart-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0 !important;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+/* Vertikální lišta kreslicích nástrojů vlevo od grafu */
+.drawing-toolbar {
+  width: 48px;
+  min-width: 48px;
+  padding: 6px 4px;
+  gap: 2px !important;
+  align-items: center;
+  border-right: 1px solid rgba(128, 128, 128, 0.25);
+  overflow-y: auto;
+}
+
+/* Tlačítka s SVG piktogramem: lišta kreslení a typ grafu v horní liště */
+.drawing-toolbar .drawing-btn,
+.chart-type-btn {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 2px;
+}
+
+/* Barva piktogramů podle motivu (tlačítka nemají barvu Quasaru) */
+.body--dark .drawing-toolbar .drawing-btn,
+.body--dark .chart-type-btn {
+  color: #d1d4dc;
+}
+
+.body--light .drawing-toolbar .drawing-btn,
+.body--light .chart-type-btn {
+  color: #131722;
+}
+
+/* SVG piktogram (icons.py): 28×28, tah v barvě textu */
+.tv-icon-wrap {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.tv-icon-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Lupa s mínusem je vidět jen mimo výchozí zobrazení grafu (atribut
+   data-zoomed nastavuje JS grafu podle aktivního grafu) */
+.drawing-toolbar:not([data-zoomed]) .zoom-out-btn {
+  display: none;
+}
+
+/* Editor textu psaného přímo v grafu (nástroj Text): průhledný, s rámečkem
+   jako vybraný text; poloha, písmo a barva se nastavují z JS */
+.chart-text-editor {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  border: 1px dashed #2962ff;
+  background: transparent;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Vodorovný oddělovač sekcí svislé lišty kreslení (jako v TradingView) */
+.toolbar-sep {
+  width: 28px;
+  min-height: 1px;
+  margin: 6px 0;
+  align-self: center;
+  background: rgba(128, 128, 128, 0.35);
+}
+
+.drawing-btn-active,
+.drawing-toolbar .drawing-btn.drawing-btn-active,
+.chart-type-btn.chart-type-btn-active {
+  background: rgba(41, 98, 255, 0.15);
+  color: #2962ff;
+}
+
+/* Překryvný canvas pro kreslení a canvas koleček zvýrazněného indikátoru nad
+   panelem: průchodné myši, overlay v módě kreslení zachytává kliky.
+   Canvas je replaced element, takže inset samo o sobě nenatáhne – je potřeba 100 %. */
+.lwchart-overlay,
+.lwchart-cursor-fx,
+.lwchart-pane-markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lwchart-overlay.drawing-active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* Layout: hlavní oblast = obsah (lišty + grafy) + pravý panel + pravá lišta */
+.main-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0 !important;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+/* Pravý panel (Watchlist / Alerty) jako v TradingView */
+.right-panel {
+  position: relative;
+  /* Šířku mění posuvná levá hrana (resizers.js, proměnná --right-panel-size) */
+  width: var(--right-panel-size, 300px);
+  min-width: var(--right-panel-size, 300px);
+  min-height: 0;
+  gap: 0 !important;
+  flex-wrap: nowrap;
+  border-left: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+/* Svislá lišta úplně vpravo s tlačítky obsahu pravého panelu */
+.right-bar {
+  width: 46px;
+  min-width: 46px;
+  align-items: center;
+  gap: 4px !important;
+  padding: 6px 0;
+  border-left: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.right-bar-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: inherit;
+}
+
+.right-bar-btn .q-icon {
+  font-size: 22px;
+}
+
+.right-bar-btn.active {
+  background: rgba(128, 128, 128, 0.22);
+}
+
+.right-bar-btn .alerts-badge {
+  top: -2px;
+  right: -4px;
+}
+
+/* Sekce watchlistu v pravém panelu */
+.watchlist-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  padding: 6px 8px;
+  gap: 4px !important;
+  overflow-y: auto;
+}
+
+.watchlist-header {
+  align-items: center;
+  gap: 8px !important;
+}
+
+/* Název aktivního seznamu (tlačítko s nabídkou seznamů) */
+.watchlist-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: inherit;
+  padding: 0 4px;
+}
+
+.wl-item {
+  align-items: center;
+}
+
+.wl-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Počet symbolů seznamu vpravo */
+.wl-count {
+  margin-left: 16px;
+  color: #808080;
+  font-size: 12px;
+}
+
+.wl-danger {
+  color: #f23645;
+}
+
+.watchlist-body {
+  gap: 2px !important;
+  flex: 1 0 auto;
+  min-height: 40px;
+}
+
+.watch-row {
+  cursor: pointer;
+  align-items: center;
+  gap: 6px !important;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+
+.watch-row:hover,
+.wl-section-head:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+/* Kód zdroje ve watchlistu */
+/* Štítek zdroje dat ve watchlistu a v legendě grafu (BIN, YAH…) */
+.watch-code,
+.legend-code {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  color: #808080;
+  white-space: nowrap;
+}
+
+/* Zvýrazněný řádek aktuálně zobrazeného tickeru */
+.watch-row-active {
+  background: rgba(41, 98, 255, 0.15);
+}
+
+.watch-row-active .watch-symbol {
+  color: #2962ff;
+  font-weight: 600;
+}
+
+/* Symbol zabere volné místo, cena a změna jsou tak zarovnané vpravo */
+.watch-symbol {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.watch-price,
+.watch-change {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-change.up {
+  color: #26a69a;
+}
+
+.watch-change.down {
+  color: #ef5350;
+}
+
+.watch-remove {
+  color: #808080;
+}
+
+/* Vlaječka symbolu (jako v TradingView): praporek u levého okraje řádku;
+   bez vlaječky je vidět jen obrys při najetí na řádek (static/watchlist_flags.js).
+   Barva vlaječky i tečky palety = currentColor podle atributu data-flag */
+.wl-flag {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 14px;
+  margin-left: -2px;
+  cursor: pointer;
+  color: transparent;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 55% 50%, 100% 100%, 0 100%);
+}
+
+.watch-row:hover .wl-flag:not([data-flag]) {
+  color: rgba(128, 128, 128, 0.45);
+}
+
+/* Barvy vlaječek v pořadí logic.watchlists.FLAG_COLORS */
+[data-flag="red"] { color: #f23645; }
+[data-flag="blue"] { color: #2962ff; }
+[data-flag="green"] { color: #4caf50; }
+[data-flag="orange"] { color: #ff9800; }
+[data-flag="purple"] { color: #9c27b0; }
+[data-flag="cyan"] { color: #00bcd4; }
+[data-flag="pink"] { color: #e91e63; }
+
+/* Vlaječka v záhlaví (řazení podle vlaječek): šedá, při řazení modrá */
+.wl-flag.wl-flag-head {
+  margin-left: 0;
+  color: inherit;
+}
+
+.watch-flag-sort {
+  min-width: 0;
+  padding: 0 2px;
+}
+
+/* Paleta barev vlaječky vedle řádku (vytváří static/watchlist_flags.js) */
+.wl-flag-palette {
+  --palette-bg: #3a3a3a;
+  position: fixed;
+  z-index: var(--z-popover);
+  display: none;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--palette-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.body--light .wl-flag-palette {
+  --palette-bg: #ffffff;
+}
+
+.wl-flag-palette.open {
+  display: flex;
+}
+
+.wl-flag-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: currentColor;
+}
+
+.wl-flag-dot:hover {
+  transform: scale(1.15);
+}
+
+/* Současná barva symbolu: kroužek (klik na ni vlaječku odebere) */
+.wl-flag-dot.selected {
+  box-shadow: 0 0 0 2px var(--palette-bg), 0 0 0 4px currentColor;
+}
+
+/* Záhlaví sekce watchlistu (jako v TradingView): šipka sbalení, název, nabídka ⋯ */
+.wl-section-head {
+  cursor: pointer;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px !important;
+  margin-top: 6px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: #808080;
+}
+
+.wl-section-chevron {
+  font-size: 16px;
+}
+
+.wl-section-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Záhlaví skupiny bez sekce (jen mezi sekcemi): bez šipky, název zarovnaný se sekcemi */
+.wl-free-head {
+  padding-left: 24px;
+  min-height: 28px;
+}
+
+/* Nabídka sekce se ukáže až při najetí na záhlaví */
+.wl-section-more {
+  color: #808080;
+  opacity: 0;
+}
+
+.wl-section-head:hover .wl-section-more {
+  opacity: 1;
+}
+
+/* Přesun myší (static/watchlist_dnd.js): tažený řádek a čára místa puštění */
+.wl-dragging {
+  opacity: 0.4;
+}
+
+.wl-drop-before {
+  box-shadow: inset 0 2px 0 #2962ff;
+}
+
+.wl-drop-after {
+  box-shadow: inset 0 -2px 0 #2962ff;
+}
+
+.watchlist-body.wl-drop-end {
+  box-shadow: 0 2px 0 #2962ff;
+}
+
+/* Záhlaví watchlistu: sloupec Symbol s řazením podle abecedy (jako v TradingView) */
+.watch-head {
+  padding: 0 4px;
+}
+
+.watch-sort {
+  min-height: 22px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: #808080;
+}
+
+.watch-sort.active {
+  color: #2962ff;
+}
+
+.watch-sort-icon {
+  margin-left: 2px;
+  font-size: 14px;
+}
+
+/* Obsah vpravo od watchlistu: lišty + graf + stav */
+.content-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  gap: 0 !important;
+}
+
+/* Flyout nabídka skupiny nástrojů (vysouvá se vedle lišty jako v TradingView) */
+.tool-flyout {
+  position: absolute;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+  gap: 2px !important;
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.body--dark .tool-flyout {
+  background: #1e222d;
+}
+
+.tool-flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.body--dark .tool-flyout-item {
+  color: #d1d4dc;
+}
+
+.body--light .tool-flyout-item {
+  color: #131722;
+}
+
+.tool-flyout-item:hover,
+.tool-flyout-item.active {
+  background: rgba(41, 98, 255, 0.18);
+}
+
+.tool-flyout-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Nápověda pod položkami flyoutu (např. Ctrl u magnetu) */
+.tool-flyout-hint {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  color: #808080;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  white-space: normal;
+  max-width: 300px;
+}
+
+/* Nabídka indikátorů ve stylu TradingView */
+.ind-dialog {
+  width: 760px;
+  max-width: 95vw;
+  height: 560px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.ind-dialog-header {
+  align-items: center;
+}
+
+.ind-dialog-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ind-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 12px !important;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.ind-categories {
+  width: 190px;
+  min-width: 190px;
+  gap: 2px !important;
+  border-right: 1px solid rgba(128, 128, 128, 0.25);
+  padding-right: 8px;
+  overflow-y: auto;
+}
+
+.ind-cat {
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ind-cat:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.ind-cat.active {
+  background: rgba(41, 98, 255, 0.18);
+  color: #2962ff;
+  font-weight: 600;
+}
+
+.ind-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px !important;
+  overflow-y: auto;
+  flex-wrap: nowrap;
+}
+
+.ind-item {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ind-item:hover {
+  background: rgba(41, 98, 255, 0.12);
+}
+
+.ind-item-active {
+  cursor: default;
+}
+
+.ind-item-text {
+  gap: 0 !important;
+  min-width: 0;
+}
+
+.ind-item-head {
+  gap: 8px !important;
+  align-items: baseline;
+  flex-wrap: nowrap;
+}
+
+.ind-item-title {
+  font-size: 14px;
+}
+
+.ind-item-abbr {
+  font-size: 11px;
+  color: #808080;
+}
+
+.ind-item-desc {
+  font-size: 12px;
+  color: #808080;
+}
+
+.ind-item-cat {
+  font-size: 11px;
+  color: #808080;
+  white-space: nowrap;
+}
+
+.ind-empty {
+  padding: 16px;
+  color: #808080;
+}
+
+/* Výběr emoji pro sticker (static/emoji_picker.js): lišta kategorií nahoře,
+   pod ní posuvná mřížka 9 emoji na řádek jako v TradingView */
+.tool-flyout.emoji-picker {
+  width: 400px;
+  padding: 0;
+  gap: 0 !important;
+}
+
+.emoji-picker-tabs {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.emoji-picker-tab {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 4px;
+  border-bottom: 2px solid transparent;
+  color: #808080;
+  cursor: pointer;
+}
+
+/* Bez naposledy použitých emoji je jejich tlačítko skryté (atribut hidden) */
+.emoji-picker-tab[hidden] {
+  display: none;
+}
+
+.emoji-picker-tab:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.emoji-picker-tab.active {
+  color: #2962ff;
+  border-bottom-color: #2962ff;
+}
+
+/* Sekce leží v mřížce s position: relative, aby offsetTop sekce odpovídal posunu mřížky */
+.emoji-picker-grid {
+  position: relative;
+  height: 560px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0 6px 6px;
+}
+
+.emoji-picker-items {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+}
+
+.emoji-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-radius: 4px;
+  font-size: 28px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  cursor: pointer;
+}
+
+.emoji-picker-item:hover {
+  background: rgba(41, 98, 255, 0.18);
+}
+
+/* Pravoklikové menu nad kresbou */
+.drawing-contextmenu {
+  position: fixed;
+  z-index: var(--z-contextmenu);
+  min-width: 220px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.body--dark .drawing-contextmenu {
+  background: #1e222d;
+}
+
+/* Položka: ikona a popisek s mezerou, vyšší řádek jako v TradingView */
+.drawing-contextmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.drawing-contextmenu-item:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.drawing-contextmenu-icon {
+  width: 20px;
+  font-size: 18px !important;
+  text-align: center;
+  color: #808080;
+}
+
+.drawing-contextmenu-item.danger,
+.drawing-contextmenu-item.danger .drawing-contextmenu-icon {
+  color: #f23645;
+}
+
+.body--dark .drawing-contextmenu-item {
+  color: #d1d4dc;
+}
+
+.body--light .drawing-contextmenu-item {
+  color: #131722;
+}
+
+/* Oddělovač skupin položek (podmenu Template: akce / uložené šablony) */
+.drawing-contextmenu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(128, 128, 128, 0.3);
+}
+
+/* Položka s podmenu: šipka vpravo, podmenu se ukáže při najetí myší */
+.drawing-contextmenu-item.has-submenu {
+  position: relative;
+}
+
+.drawing-contextmenu-label {
+  flex: 1;
+}
+
+.drawing-contextmenu-arrow {
+  font-size: 18px !important;
+  color: #808080;
+}
+
+/* Podmenu přebírá vzhled .drawing-contextmenu, mění jen umístění */
+.drawing-contextmenu-sub {
+  display: none;
+  position: absolute;
+  top: -6px;
+  left: 100%;
+  min-width: 160px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.drawing-contextmenu-item.has-submenu:hover > .drawing-contextmenu-sub {
+  display: block;
+}
+
+/* U pravého okraje okna se podmenu otevře doleva */
+.drawing-contextmenu-sub.flip {
+  left: auto;
+  right: 100%;
+}
+
+/* Položky podmenu jsou bez ikon (jako v TradingView) */
+.drawing-contextmenu-sub .drawing-contextmenu-icon:empty {
+  display: none;
+}
+
+/* Stavová lišta: zprávy vlevo, seance a hodiny s časovým pásmem vpravo */
+.statusbar-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px !important;
+  padding: 0 8px 0 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.statusbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 12px;
+  color: #808080;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusbar.error {
+  color: #ef5350;
+}
+
+.statusbar-btn {
+  font-size: 12px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.statusbar-menu-header {
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #808080;
+}
+
+/* Zvolená položka nabídky (seance, časové pásmo) */
+.menu-item-active {
+  background: rgba(41, 98, 255, 0.18);
+  color: #2962ff;
+}
+
+/* ---------- Výběr barvy ve stylu TradingView ---------- */
+
+/* Tlačítko barvy: vzorek s šachovnicí pod ním (ukáže průhlednost) */
+.tv-color-btn {
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.tv-color-btn:hover,
+.tv-color-btn-open {
+  border-color: #2962ff;
+}
+
+.tv-color-btn-open {
+  box-shadow: 0 0 0 1px #2962ff;
+}
+
+.tv-color-btn-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--tv-swatch, transparent), var(--tv-swatch, transparent)),
+    repeating-conic-gradient(#b2b5be 0% 25%, #ffffff 0% 50%) 50% / 8px 8px;
+}
+
+/* Vyskakovací panel s paletou */
+.tv-color-picker {
+  position: fixed;
+  z-index: var(--z-color-picker);
+  pointer-events: auto;
+  width: 232px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #131722;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+}
+
+/* V dialogu je panel přímým potomkem .q-dialog__inner – Quasar by mu jako
+   „obsahu dialogu“ nastavil posuvník a omezenou výšku */
+.q-dialog__inner > .tv-color-picker {
+  overflow: visible;
+  max-height: none;
+  max-width: none;
+}
+
+.tv-color-picker * {
+  box-sizing: border-box;
+}
+
+.body--dark .tv-color-picker {
+  background: #1e222d;
+  color: #d1d4dc;
+}
+
+.tv-cp-row {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+/* Mezi hlavními barvami a odstíny je mezera jako v TradingView */
+.tv-cp-row-main {
+  margin-bottom: 8px;
+}
+
+.tv-cp-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 3px;
+  background: var(--tv-cp-swatch);
+  cursor: pointer;
+}
+
+.tv-cp-swatch:hover {
+  transform: scale(1.15);
+}
+
+.tv-cp-swatch.selected {
+  outline: 2px solid #2962ff;
+  outline-offset: 1px;
+}
+
+.tv-cp-sep {
+  height: 1px;
+  margin: 10px 0;
+  background: rgba(128, 128, 128, 0.3);
+}
+
+.tv-cp-custom {
+  align-items: center;
+}
+
+/* Tlačítko „+“ vlastní barvy */
+.tv-cp-add {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tv-cp-add .material-icons {
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.tv-cp-add:hover {
+  background: rgba(128, 128, 128, 0.2);
+}
+
+/* Systémový výběr barvy je skrytý, otevírá ho tlačítko „+“ */
+.tv-cp-native {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tv-cp-label {
+  margin: 10px 0 6px;
+  color: #808080;
+}
+
+.tv-cp-alpha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Posuvník průhlednosti: šachovnice + přechod do aktuální barvy */
+.tv-cp-alpha-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 14px;
+  margin: 0;
+  border-radius: 7px;
+  appearance: none;
+  -webkit-appearance: none;
+  background:
+    linear-gradient(to right, rgba(var(--tv-cp-rgb), 0), rgba(var(--tv-cp-rgb), 1)),
+    repeating-conic-gradient(#b2b5be 0% 25%, #ffffff 0% 50%) 50% / 8px 8px;
+  cursor: pointer;
+}
+
+.tv-cp-alpha-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #131722;
+  background: #ffffff;
+}
+
+.tv-cp-alpha-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid #131722;
+  background: #ffffff;
+}
+
+.tv-cp-alpha-input {
+  width: 58px;
+  padding: 5px 6px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+.tv-cp-alpha-input:focus {
+  outline: none;
+  border-color: #2962ff;
+}
+
+/* Thickness a Line style ve výběru barvy výstupu indikátoru: přepínací
+   tlačítka s náhledem čáry (tloušťka přes --tv-cp-line-width) */
+.tv-cp-segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tv-cp-segment {
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-left: 1px solid rgba(128, 128, 128, 0.45);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tv-cp-segment:first-child {
+  border-left: none;
+}
+
+.tv-cp-segment:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.tv-cp-segment.selected {
+  background: #d1d4dc;
+  color: #131722;
+}
+
+.tv-cp-line-preview {
+  display: block;
+  width: 100%;
+  border-top: var(--tv-cp-line-width, 2px) solid currentColor;
+}
+
+/* Tlačítko stylu výstupu indikátoru (rozšíření .tv-color-btn): vzorek barvy a náhled čáry */
+.tv-plot-style-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 92px;
+  padding: 3px 8px 3px 3px;
+  color: inherit;
+}
+
+.tv-plot-style-fill {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.tv-plot-style-line {
+  flex: 1 1 auto;
+  border-top: var(--tv-plot-width, 1px) solid var(--tv-plot-color, currentColor);
+}
+
+/* Styl čáry náhledu (Line style) – ve výběru barvy i v tlačítku výstupu;
+   za pravidly náhledů, aby přepsal jejich plnou čáru */
+.tv-line-dashed {
+  border-top-style: dashed;
+}
+
+.tv-line-dotted {
+  border-top-style: dotted;
+}
+
+/* Řádek výstupu v záložce Style: zobrazení s názvem, styl, druh vykreslení */
+.plot-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px !important;
+}
+
+.plot-check {
+  min-width: 160px;
+}
+
+.tv-plot-type-btn {
+  width: 40px;
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 6px;
+  color: inherit;
+}
+
+.tv-plot-type-btn .tv-icon-wrap,
+.tv-plot-type-item .tv-icon-wrap {
+  width: 24px;
+  height: 24px;
+}
+
+/* Nabídka druhů vykreslení: Price line s přepínačem a seznam druhů s ikonou */
+.tv-plot-type-menu {
+  min-width: 240px;
+}
+
+.tv-plot-price-line {
+  align-items: center;
+  flex-wrap: nowrap;
+  padding: 8px 16px;
+}
+
+.tv-plot-type-item {
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 4px 16px;
+}
+
+/* ---------- Dialogy Settings ve stylu TradingView ---------- */
+
+.tv-settings {
+  width: 420px;
+  max-width: 95vw;
+  padding: 16px 20px !important;
+  gap: 10px !important;
+}
+
+.tv-settings-header {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.tv-settings-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Nadpis sekce v dialogu Settings (SVÍČKY, INPUTS…) a ve flyoutu nástrojů
+   (ČÁRY, KANÁLY…) – stejné písmo, liší se jen odsazením */
+.tv-settings-section,
+.tool-flyout-section,
+.menu-section,
+.welcome-row-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #808080;
+}
+
+.tv-settings-section {
+  margin-top: 6px;
+}
+
+.tv-settings-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+
+.tv-settings-check,
+.tv-settings-label {
+  min-width: 110px;
+}
+
+/* Patička: Template vlevo, Cancel a Ok vpravo */
+.tv-settings-actions {
+  margin-top: 10px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+
+.tv-btn-cancel {
+  min-width: 80px;
+}
+
+/* Tlačítka bez barvy Quasaru (prop color odebraný), barvy podle motivu jako
+   v TradingView; !important nepoužíváme – Quasar ho má v CSS vrstvě, kde by
+   vyhrál nad naším */
+.tv-btn-ok {
+  min-width: 64px;
+  background: #131722;
+  color: #ffffff;
+}
+
+.body--dark .tv-btn-ok {
+  background: #ffffff;
+  color: #131722;
+}
+
+.tv-btn-cancel,
+.tpl-button {
+  color: inherit;
+}
+
+/* Nabídky šablon, seznamů symbolů, typů grafu, timeframů a snímku grafu */
+.tpl-menu,
+.wl-menu,
+.alerts-menu,
+.chart-type-menu,
+.tf-menu,
+.snapshot-menu {
+  min-width: 220px;
+}
+
+.tpl-item,
+.wl-item,
+.menu-fav-item {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.tpl-saved {
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+/* Křížek smazání šablony se ukáže při najetí na řádek */
+.tpl-delete {
+  opacity: 0;
+}
+
+.tpl-saved:hover .tpl-delete {
+  opacity: 0.8;
+}
+
+.tpl-name-dialog {
+  width: 340px;
+  max-width: 95vw;
+  gap: 10px !important;
+}
+
+/* ---------- Oblíbené nástroje ---------- */
+
+.tool-flyout-section {
+  padding: 8px 10px 2px;
+}
+
+/* Hvězdička oblíbené položky: vpravo ve flyoutu nástrojů a v nabídkách typů
+   grafu a timeframů; viditelná při najetí na položku, oblíbená žlutá */
+.tool-flyout-star,
+.menu-star {
+  margin-left: auto;
+  color: #808080;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tool-flyout-star {
+  width: 20px;
+  height: 20px;
+}
+
+.tool-flyout-item:hover .tool-flyout-star,
+.q-item:hover .menu-star,
+.ind-item:hover .menu-star,
+.tool-flyout-star.on,
+.menu-star.on {
+  opacity: 1;
+}
+
+.tool-flyout-star:hover,
+.menu-star:hover {
+  color: #2962ff;
+}
+
+.tool-flyout-star.on,
+.menu-star.on {
+  color: #f7b500;
+}
+
+/* Plovoucí panel oblíbených nástrojů nad grafem */
+.fav-toolbar {
+  position: fixed;
+  z-index: var(--z-floating-panel);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+.body--dark .fav-toolbar {
+  background: #1e222d;
+}
+
+.fav-toolbar.hidden {
+  display: none;
+}
+
+.fav-toolbar.dragging {
+  opacity: 0.85;
+}
+
+/* Úchop pro přesun panelu */
+.fav-handle {
+  font-size: 18px !important;
+  color: #808080;
+  cursor: grab;
+  touch-action: none;
+}
+
+.fav-toolbar.dragging .fav-handle {
+  cursor: grabbing;
+}
+
+.fav-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.body--dark .fav-tool {
+  color: #d1d4dc;
+}
+
+.body--light .fav-tool {
+  color: #131722;
+}
+
+.fav-tool:hover {
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.fav-tool.active {
+  background: rgba(41, 98, 255, 0.18);
+  color: #2962ff;
+}
+
+/* ---------- Oblíbené timeframy a typy grafu v horní liště ---------- */
+
+.tf-bar,
+.chart-type-bar {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px !important;
+}
+
+/* Šipka otevírající nabídku všech položek */
+.bar-arrow {
+  min-width: 24px;
+  padding: 0 2px;
+  color: inherit;
+}
+
+/* Položka nabídky s ikonou / popiskem a hvězdičkou vpravo */
+.menu-fav-item {
+  align-items: center;
+  gap: 12px;
+}
+
+/* Nadpis sekce v nabídce timeframů (MINUTY, HODINY, DNY) */
+.menu-section {
+  padding: 10px 16px 4px;
+}
+
+.menu-star {
+  display: inline-flex;
+  padding-left: 16px;
+}
+
+.menu-star .tv-icon-wrap {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Rychlé přepínání seznamů symbolů ---------- */
+
+.wl-quick {
+  gap: 6px !important;
+  padding: 2px 4px 6px;
+}
+
+/* Kulaté tlačítko s iniciálou seznamu; aktivní seznam plné */
+.wl-quick-btn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  color: inherit;
+}
+
+.body--dark .wl-quick-btn.active {
+  background: #d1d4dc;
+  color: #131722;
+}
+
+.body--light .wl-quick-btn.active {
+  background: #131722;
+  color: #ffffff;
+}
+
+/* ---------- Hledání symbolu (dialog ve stylu TradingView) ---------- */
+
+.sym-dialog {
+  width: 760px;
+  max-width: 96vw;
+  height: 600px;
+  max-height: 86vh;
+  margin-top: 6vh;
+  padding: 10px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px !important;
+}
+
+.sym-search-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.sym-search-input {
+  flex: 1 1 auto;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.sym-chips {
+  gap: 6px !important;
+  padding: 4px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Kategorie: zaoblená tlačítka, aktivní plné */
+.sym-chip {
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 16px;
+  padding: 0 12px;
+  min-height: 28px;
+  font-size: 13px;
+  color: inherit;
+}
+
+.body--dark .sym-chip.active {
+  background: #d1d4dc;
+  color: #131722;
+}
+
+.body--light .sym-chip.active {
+  background: #131722;
+  color: #ffffff;
+}
+
+.sym-source-select {
+  min-width: 150px;
+  font-size: 13px;
+}
+
+.sym-results {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  gap: 0 !important;
+  padding: 0 4px 8px;
+}
+
+.sym-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px !important;
+  padding: 7px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sym-row:hover,
+.sym-row.active {
+  background: rgba(128, 128, 128, 0.16);
+}
+
+/* Logo instrumentu: kolečko s prvním znakem, barva podle druhu */
+.sym-logo {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #787b86;
+}
+
+.sym-logo-stock { background: #2962ff; }
+.sym-logo-fund { background: #9c27b0; }
+.sym-logo-forex { background: #089981; }
+.sym-logo-crypto { background: #f7931a; }
+.sym-logo-index { background: #e91e63; }
+.sym-logo-futures { background: #795548; }
+.sym-logo-commodity { background: #c9a227; }
+
+.sym-text {
+  gap: 0 !important;
+  min-width: 0;
+}
+
+.sym-symbol {
+  color: #2962ff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.sym-desc-row {
+  gap: 6px !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.sym-desc {
+  font-size: 12px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+/* Druh instrumentu jako malý štítek (FOREX, STOCK…) */
+.sym-kind {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.22);
+}
+
+.sym-exchange {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* Zkratka zdroje dat (BIN, YAH, IBK, ALP) jako u watchlistu */
+.sym-source {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.sym-add {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+.sym-empty {
+  padding: 24px;
+  opacity: 0.7;
+}
+
+/* ---------- Alerty ---------- */
+
+/* Šířka pro nejdelší zdroj podmínky (např. „Svopex Levels – uložené v alertu…“) */
+.alert-dialog {
+  width: 560px;
+}
+
+.alert-grid {
+  gap: 10px 12px !important;
+  align-items: start;
+}
+
+.alert-label {
+  padding-top: 8px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.alert-field {
+  gap: 6px !important;
+}
+
+.alert-static {
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+/* Sekce Alerty v pravém panelu: přepínač, lišta, hledání a seznam */
+.alerts-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  gap: 0 !important;
+}
+
+/* Přepínač Alerty / Log (segmentové tlačítko jako v TradingView) */
+.alerts-switch {
+  flex-wrap: nowrap;
+  gap: 2px !important;
+  align-self: stretch;
+  margin: 8px 8px 4px;
+  padding: 2px;
+  width: auto !important;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.alerts-switch-btn {
+  flex: 1 1 0;
+  min-height: 28px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.alerts-switch-btn .q-btn__content {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.alerts-switch-btn.active {
+  opacity: 1;
+  font-weight: 600;
+  background: rgba(128, 128, 128, 0.3);
+}
+
+/* Počet nepřečtených záznamů logu u přepínače */
+.alerts-count-badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 10px;
+  line-height: 16px;
+  color: #ffffff;
+  background: #f23645;
+}
+
+.alerts-toolbar {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px !important;
+  padding: 0 6px;
+}
+
+.alert-search {
+  padding: 2px 8px 4px;
+}
+
+.alerts-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  overflow-y: auto;
+  gap: 0 !important;
+}
+
+.alert-row {
+  position: relative;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px !important;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  cursor: pointer;
+}
+
+/* Otevřená nabídka ⋯ (Quasar dá kotvě aria-expanded="true") drží zvýraznění
+   řádku i jeho akce, i když myš řádek opustí a přejede do nabídky; jinak by
+   skrytá kotva nabídku zavřela */
+.alert-row:hover,
+.alert-row:has([aria-expanded="true"]) {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+/* Nepřečtený záznam logu: proužek vlevo (zmizí po kliknutí na řádek) */
+.alert-row-unread {
+  box-shadow: inset 3px 0 0 #2962ff;
+}
+
+.alert-text {
+  flex: 1 1 auto;
+  gap: 2px !important;
+  min-width: 0;
+}
+
+/* Zpráva alertu jako titulek řádku (zkrácená na jeden řádek) */
+.alert-title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Neaktivní alert má titulek ztlumený jako v TradingView */
+.alert-row-paused .alert-title,
+.alert-row-expired .alert-title,
+.alert-row-triggered .alert-title {
+  opacity: 0.6;
+}
+
+.alert-meta {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px !important;
+  font-size: 11px;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.alert-meta-symbol {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alert-msg {
+  font-size: 11px;
+  opacity: 0.6;
+  overflow-wrap: anywhere;
+}
+
+.alert-status-text.alert-status-active { color: #089981; }
+.alert-status-text.alert-status-triggered { color: #ff9800; }
+.alert-status-text.alert-status-error { color: #f23645; }
+
+/* Akce u alertu se ukážou při najetí na řádek (překryjí konec řádku) */
+.alert-actions {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  flex-wrap: nowrap;
+  gap: 0 !important;
+  padding-left: 12px;
+  border-radius: 4px;
+}
+
+.alert-row:hover .alert-actions,
+.alert-actions:has([aria-expanded="true"]) {
+  display: flex;
+}
+
+/* Pozadí akcí = barva řádku při najetí (šedá 14 % nad pozadím motivu) */
+.body--dark .alert-actions {
+  background: linear-gradient(to right, rgba(34, 38, 47, 0), #22262f 12px);
+}
+
+.body--light .alert-actions {
+  background: linear-gradient(to right, rgba(237, 237, 237, 0), #ededed 12px);
+}
+
+.alert-btn {
+  color: inherit;
+}
+
+.alerts-menu .q-item {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+/* Výsledek odeslání notifikace v logu (✓ telegram / ✗ webhook) */
+.alert-delivery {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.alert-delivery.ok { background: rgba(8, 153, 129, 0.25); }
+.alert-delivery.failed { background: rgba(242, 54, 69, 0.3); }
+
+.alert-empty {
+  padding: 20px;
+  opacity: 0.7;
+}
+
+/* ---------- Settings pozice (Long / Short) a objemu ---------- */
+
+.position-fields {
+  gap: 8px !important;
+}
+
+.position-row {
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+
+.position-row > * {
+  flex: 1 1 0;
+}
+
+/* ---------- Rozložení více grafů (Layout setup jako v TradingView) ---------- */
+
+/* Mřížka grafů vedle lišty nástrojů; uspořádání určuje třída layout-<id> */
+.chart-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  display: grid;
+  gap: 4px;
+}
+
+.body--dark .chart-grid {
+  background: #2a2e39;
+}
+
+.body--light .chart-grid {
+  background: #d1d4dc;
+}
+
+/* Graf v mřížce vyplní svou buňku (mřížka mu dává rozměr místo flexu) */
+.chart-grid > .chart-container {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Aktivní graf rozložení má modrý rámeček (u jediného grafu se neukazuje) */
+.chart-grid:not(.layout-1) > .chart-container.chart-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #2962ff;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Uspořádání: sloupce × řádky; nepravidelná rozložení roztahují vybrané
+   buňky přes více řádků / sloupců. Stejné třídy používá piktogram v nabídce */
+.layout-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.layout-2v { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr; }
+.layout-2h { grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr); }
+.layout-3v { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
+.layout-3h { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+.layout-3l, .layout-3r, .layout-3t, .layout-3b { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-3l > :nth-child(1) { grid-row: span 2; }
+.layout-3r > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+.layout-3t > :nth-child(1) { grid-column: span 2; }
+.layout-3b > :nth-child(3) { grid-column: 1 / span 2; }
+.layout-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-4v { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; }
+.layout-4h { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+.layout-4l, .layout-4r { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.layout-4r { grid-template-columns: 1fr 2fr; }
+.layout-4l > :nth-child(1) { grid-row: span 3; }
+.layout-4r > :nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
+.layout-4t, .layout-4b { grid-template-columns: repeat(3, 1fr); grid-template-rows: 2fr 1fr; }
+.layout-4b { grid-template-rows: 1fr 2fr; }
+.layout-4t > :nth-child(1) { grid-column: span 3; }
+.layout-4b > :nth-child(4) { grid-column: 1 / span 3; }
+.layout-5t, .layout-5b { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-5t > :nth-child(-n + 2) { grid-column: span 3; }
+.layout-5t > :nth-child(n + 3) { grid-column: span 2; }
+.layout-5b > :nth-child(-n + 3) { grid-column: span 2; }
+.layout-5b > :nth-child(n + 4) { grid-column: span 3; }
+.layout-5l { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, 1fr); }
+.layout-5l > :nth-child(1) { grid-row: span 2; }
+.layout-5v { grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr; }
+.layout-6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-6r { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+.layout-6v { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr; }
+.layout-7 { grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-7 > :nth-child(-n + 3) { grid-column: span 4; }
+.layout-7 > :nth-child(n + 4) { grid-column: span 3; }
+.layout-8 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-8r { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+.layout-9 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.layout-10 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-12 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+.layout-12r { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+.layout-14 { grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(2, 1fr); }
+.layout-16 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }
+
+/* Zkratka položky nabídky snímku grafu (vpravo, šedě) */
+.snapshot-shortcut {
+  font-size: 12px;
+  color: #808080;
+}
+
+/* Nabídka Layout setup: řádky podle počtu grafů s piktogramy a synchronizace */
+.layout-menu {
+  padding: 8px 10px;
+  min-width: 340px;
+}
+
+.layout-menu-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px !important;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.layout-menu-count {
+  width: 20px;
+  font-size: 11px;
+  color: #808080;
+  text-align: right;
+  margin-right: 4px;
+}
+
+/* Jedna volba rozložení: piktogram v rámečku, zvýrazněná aktivní */
+.layout-option {
+  padding: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.layout-option:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.layout-option.menu-item-active {
+  background: rgba(41, 98, 255, 0.18);
+}
+
+/* Piktogram rozložení: zmenšená mřížka se stejnou třídou layout-<id> */
+.layout-icon {
+  display: grid;
+  width: 22px;
+  height: 18px;
+  gap: 1px;
+}
+
+.layout-icon-cell {
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  opacity: 0.8;
+}
+
+.layout-option.menu-item-active .layout-icon-cell {
+  color: #2962ff;
+  opacity: 1;
+}
+
+/* Sekce Sync in layout: oddělená od piktogramů, řádky se vzdušnějším rozestupem */
+.layout-sync {
+  gap: 2px !important;
+  margin-top: 12px;
+}
+
+.layout-sync-title {
+  padding: 6px 8px;
+}
+
+/* Jeden řádek volby: popisek, nápověda a přepínač; zvýraznění při najetí */
+.layout-sync-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px !important;
+  min-height: 34px;
+  padding: 2px 6px 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.layout-sync-row:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+/* Ikona nápovědy: menší a tlumená, plně viditelná až při najetí na řádek */
+.layout-sync-info {
+  font-size: 14px;
+  color: #808080;
+  opacity: 0.6;
+  cursor: help;
+}
+
+.layout-sync-row:hover .layout-sync-info {
+  opacity: 1;
+}
+
+/* ---------- Uložená rozložení (Save layout / Open layout) ---------- */
+
+/* Tlačítko s názvem aktivního rozložení: dlouhý název se zkrátí */
+.saved-layout-button .q-btn__content {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.saved-layout-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.saved-layout-arrow {
+  font-size: 18px;
+}
+
+/* Řádek přepínače Autosave zarovnaný s položkami nabídky */
+.saved-layout-autosave {
+  align-items: center;
+  flex-wrap: nowrap;
+  min-height: 32px;
+  padding: 2px 10px 2px 16px;
+  font-size: 13px;
+}
+
+/* ---------- Šablony indikátorů (Indicator templates) ---------- */
+
+.tpl-set-menu {
+  min-width: 270px;
+  padding-bottom: 4px;
+}
+
+/* Záložky Indicators / Templates v hlavičce nabídky */
+.tpl-tabs {
+  padding: 6px 8px;
+  gap: 4px !important;
+  flex-wrap: nowrap;
+}
+
+.tpl-tab {
+  flex: 1 1 0;
+  color: inherit;
+  border-radius: 6px;
+}
+
+.tpl-tab.active {
+  border: 1px solid #2962ff;
+  background: rgba(41, 98, 255, 0.15);
+}
+
+.tpl-menu-item {
+  min-height: 32px;
+  font-size: 13px;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-menu-icon {
+  font-size: 18px;
+  color: #808080;
+}
+
+.tpl-section {
+  display: block;
+  padding: 6px 16px 2px;
+}
+
+.tpl-recent-text {
+  gap: 0 !important;
+  min-width: 0;
+}
+
+.tpl-recent-name {
+  font-size: 13px;
+}
+
+.tpl-recent-desc {
+  font-size: 11px;
+  color: #808080;
+  max-width: 220px;
+  white-space: normal;
+}
+
+/* Tlačítka oblíbených šablon v horní liště (iniciála v kolečku) */
+.tpl-quick {
+  gap: 2px !important;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.tpl-quick-btn {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  color: inherit;
+}
+
+.tpl-list-dialog {
+  width: 520px;
+}
+
+.tpl-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.tpl-delete-btn {
+  color: #808080;
+}
+
+/* ---------- Dialog Settings kresby se záložkami (Text / Style / Visibility) ---------- */
+
+.drawing-settings {
+  width: 460px;
+}
+
+/* Záložky jako v TradingView: šedá dráha pod záložkami, aktivní záložka
+   má plný text a silný zaoblený proužek, neaktivní jsou šedé */
+.tv-tabs .q-tabs__content {
+  box-shadow: inset 0 -4px 0 rgba(128, 128, 128, 0.3);
+  border-radius: 2px;
+}
+
+.tv-tabs .q-tab:not(.q-tab--active) {
+  color: #808080;
+}
+
+.tv-tabs .q-tab__indicator {
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Záložky zarovnané vlevo podle obsahu (ne roztažené na celou šířku) */
+.tv-tabs .q-tab {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  margin-right: 16px;
+  min-height: 36px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Panely záložek vyplní zbylou výšku karty – po zamknutí výšky při přepnutí
+   záložky (dialog_tabs.js) zůstane patička s tlačítky dole */
+.tv-tab-panels {
+  flex: 1 1 auto;
+  background: transparent;
+}
+
+.tv-tab-panel {
+  padding: 10px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Řádek nástrojů textu jako v TradingView: barva, velikost písma, tučné
+   a kurzíva – stejně vysoké zaoblené prvky */
+.text-toolbar {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px !important;
+}
+
+/* Barva, B a I: stejně velké zaoblené čtverce */
+.text-fields .tv-color-btn,
+.text-flag {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+/* Background a Border: barvy zarovnané pod sebou ve sloupci */
+.text-fields .tv-settings-check {
+  min-width: 130px;
+}
+
+.text-size {
+  width: 120px;
+}
+
+.text-size .q-field__control,
+.text-area .q-field__control {
+  border-radius: 8px;
+}
+
+.text-flag {
+  min-width: 40px;
+  padding: 0;
+  font-size: 17px;
+  color: inherit;
+}
+
+.text-flag-bold {
+  font-weight: 700;
+}
+
+.text-flag-italic {
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+
+/* Zapnuté tučné / kurzíva */
+.text-flag.active {
+  background: rgba(41, 98, 255, 0.18);
+  color: #2962ff;
+}
+
+.text-area textarea {
+  min-height: 110px;
+}
+
+/* Pole textu kresby Text vyšší jako v TradingView (popisek čáry zůstává menší) */
+.text-fields .text-area textarea {
+  min-height: 170px;
+}
+
+/* Záložka Visibility jako v TradingView: zaškrtnutí jednotky, od, posuvník
+   rozsahu, do; Ticks a Ranges jen se zaškrtnutím přes celý řádek */
+.visibility-grid {
+  display: grid;
+  /* Pole od, posuvník a pole do stejně široké jako v TradingView */
+  grid-template-columns: 0.75fr 1fr 1fr 1fr;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 14px;
+  padding: 6px 0 4px;
+}
+
+.visibility-check-only {
+  grid-column: 1 / -1;
+}
+
+/* Zaškrtávátko jako v TradingView (záložky Visibility a Style): bílý
+   zaoblený čtvereček s tmavou fajfkou */
+.tv-check .q-checkbox__inner {
+  color: var(--tv-text, #d1d4dc);
+}
+
+.tv-check .q-checkbox__inner--truthy .q-checkbox__bg {
+  background: #f0f3fa;
+  border-color: #f0f3fa;
+  border-radius: 4px;
+}
+
+.tv-check .q-checkbox__inner--truthy .q-checkbox__svg {
+  color: #131722;
+}
+
+.visibility-check .q-checkbox__label {
+  font-size: 14px;
+}
+
+/* Číselné meze bez šipek (jako v TradingView) */
+.visibility-num .q-field__control {
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.visibility-num input::-webkit-outer-spin-button,
+.visibility-num input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.visibility-num input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Posuvník přes celou buňku mřížky (q-range má od Quasaru třídu inline);
+   velikost dráhy a barvy přes vlastnosti q-range */
+.visibility-range {
+  width: 100%;
+  min-width: 80px;
+  padding: 0 8px;
+}
+
+.visibility-range .q-slider__track {
+  border-radius: 6px;
+}
+
+/* Úchyt jako v TradingView: bílé kolečko s tmavým okrajem místo SVG tvaru Quasaru */
+.visibility-range .q-slider__thumb-shape {
+  display: none;
+}
+
+/* Úchyt nad dráhou (jinak dráha zakryje vnitřní polovinu okraje) */
+.visibility-range .q-slider__thumb {
+  z-index: 2;
+}
+
+.visibility-range .q-slider__thumb::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 2px solid #131722;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.visibility-range .q-slider__focus-ring {
+  display: none;
+}
+
+/* Parametry indikátoru generované ze schématu (záložka Inputs jako v TradingView):
+   nadpis skupiny, řádek popisek vlevo + pole vpravo; delší seznam se posouvá */
+.indicator-settings {
+  width: 560px;
+}
+
+.indicator-dialog-params {
+  max-height: 60vh;
+  overflow-y: auto;
+  flex-wrap: nowrap;
+  gap: 6px !important;
+  padding-right: 8px;
+}
+
+.param-group {
+  margin-top: 14px;
+}
+
+.param-group:first-child {
+  margin-top: 0;
+}
+
+/* Záložka Style indikátoru: sekce Graphic objects / Input values se zaškrtávátky */
+.indicator-style-group {
+  flex-wrap: nowrap;
+  gap: 6px !important;
+}
+
+.param-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px !important;
+}
+
+.param-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.param-control {
+  flex: 0 0 180px;
+  width: 180px;
+}
+
+.param-symbol {
+  flex-basis: 220px;
+  width: 220px;
+}
+
+.param-symbol-search {
+  font-size: 16px;
+  opacity: 0.7;
+}
+
+.param-check {
+  margin-left: -8px;
+}
+
+/* Záložka Style Fibonacci kreseb jako v TradingView: dlouhý seznam úrovní
+   se posouvá uvnitř dialogu, popisky řádků mají stejnou šířku */
+.fib-fields {
+  max-height: 62vh;
+  overflow-y: auto;
+  flex-wrap: nowrap;
+  padding-right: 6px;
+}
+
+.fib-label {
+  flex: 0 0 120px;
+  width: 120px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Zaškrtávátko je posunuté o -8 px (param-check) – širší sloupec zarovná prvky za ním */
+.param-check.fib-label {
+  flex-basis: 128px;
+  width: 128px;
+}
+
+.fib-select {
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+/* Štětec: kompaktní výběr konce tahu (normální / šipka) vedle čáry */
+.brush-end {
+  flex: 0 0 76px;
+  width: 76px;
+}
+
+/* Úrovně ve dvou sloupcích: zaškrtnutí, hodnota, barva */
+.fib-levels-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
+  padding: 4px 0;
+}
+
+/* Úrovně kanálu v jednom sloupci: zaškrtnutí (pevné čáry 0 a 1 bez něj), hodnota, barva a čára */
+.channel-levels-grid {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 160px) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
+  padding: 4px 0;
+}
+
+.fib-level-check {
+  padding: 0 4px 0 2px;
+}
+
+/* Kompaktní pole hodnot úrovní (24 řádků se má vejít bez dlouhého posouvání) */
+.fib-level-value {
+  min-width: 0;
+}
+
+.fib-level-value .q-field__control,
+.fib-level-value .q-field__native {
+  min-height: 32px;
+  height: 32px;
+}
+
+.fib-transparency {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Záložka Coordinates: cena a číslo baru bodu vedle sebe */
+.fib-coord-price {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fib-coord-bar {
+  flex: 0 0 90px;
+  width: 90px;
+}
+
+/* Vlastní indikátor, který se nenačetl (chyba v souboru) */
+.ind-error {
+  color: #ef5350;
+}
+
+/* Dialog časových připomínek */
+.reminders-dialog {
+  width: 480px;
+}
+
+.reminders-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  flex-wrap: nowrap;
+  gap: 0 !important;
+}
+
+.reminder-days {
+  gap: 0 !important;
+}
+
+.notify-fields {
+  gap: 0 !important;
+}
+
+/* Tabulka scanneru v grafu (jako table v Pine); myš
+   prochází do grafu, vpravo nechává místo cenové ose, dole časové */
+.lwchart-overview {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  max-height: calc(100% - 50px);
+  overflow: hidden;
+}
+
+.overview-top_right { top: 8px; right: 80px; }
+.overview-top_left { top: 70px; left: 10px; }
+.overview-middle_right { top: 50%; right: 80px; transform: translateY(-50%); }
+.overview-bottom_right { bottom: 36px; right: 80px; }
+.overview-bottom_left { bottom: 36px; left: 10px; }
+
+.lwchart-overview table {
+  border-collapse: separate;
+  border-spacing: 1px;
+  color: #ffffff;
+}
+
+.lwchart-overview th,
+.lwchart-overview td {
+  padding: 3px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.overview-head th {
+  background: rgba(33, 150, 243, 0.7);
+  font-weight: 500;
+}
+
+.overview-symbol {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.overview-status.overview-long { background: rgba(76, 175, 80, 0.6); }
+.overview-status.overview-short { background: rgba(242, 54, 69, 0.6); }
+.overview-status.overview-both { background: rgba(255, 152, 0, 0.6); }
+.overview-status.overview-none,
+.overview-status.overview-error { background: rgba(120, 123, 134, 0.5); }
+
+/* Zápatí s odpočtem do dalšího přepočtu scanneru nebo průběhem přepočtu */
+.lwchart-overview td.overview-countdown {
+  padding: 1px 10px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #b2b5be;
+  font-size: 0.85em;
+}
+
+/* Odpočet je klikací (přepočet hned), jinak tabulka myš propouští do grafu */
+.lwchart-overview td.overview-rescan {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.lwchart-overview td.overview-rescan:hover {
+  color: #ffffff;
+}
+
+.overview-tiny { font-size: 10px; }
+.overview-small { font-size: 11px; }
+.overview-normal { font-size: 13px; }
+.overview-large { font-size: 16px; }
+
+/* Tabulka indikátoru v grafu (Result.tables, např. COT): řádky popisek – hodnota
+   a vedle nich průvodce interpretací; přijímá myš kvůli zobrazení průvodce */
+.lwchart-ind-table {
+  --ind-table-accent: rgba(33, 150, 243, 0.7);
+  position: absolute;
+  z-index: 9;
+  display: flex;
+  align-items: flex-start;
+  gap: 1px;
+  max-height: calc(100% - 8px);
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Pozice tabulky v panelu indikátoru (vpravo místo pro cenovou osu) */
+.ind-pane-top_right { top: 4px; right: 70px; }
+.ind-pane-top_left { top: 4px; left: 10px; }
+.ind-pane-middle_right { top: 50%; right: 70px; transform: translateY(-50%); }
+.ind-pane-bottom_right { bottom: 4px; right: 70px; }
+.ind-pane-bottom_left { bottom: 4px; left: 10px; }
+
+.lwchart-ind-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: rgba(19, 23, 34, 0.82);
+}
+
+.lwchart-ind-table th,
+.lwchart-ind-table td {
+  padding: 1px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ind-table-head th {
+  background: var(--ind-table-accent);
+  font-weight: 500;
+}
+
+.ind-table-hint {
+  opacity: 0.75;
+}
+
+.ind-table-label {
+  color: #b2b5be;
+}
+
+/* Blok průvodce interpretací vedle tabulky */
+.ind-table-notes {
+  background: rgba(19, 23, 34, 0.82);
+  max-width: 420px;
+}
+
+.ind-table-notes-title {
+  background: var(--ind-table-accent);
+  padding: 1px 8px;
+  font-weight: 500;
+}
+
+.ind-table-note {
+  padding: 0 8px;
+  line-height: 1.35;
+}
+
+/* Tabulka skrytého indikátoru (oko v legendě) */
+.lwchart-ind-table.hidden {
+  display: none;
+}
+
+/* Průvodce jen po najetí myší na tabulku */
+.lwchart-ind-table.notes-hover .ind-table-notes {
+  display: none;
+}
+
+.lwchart-ind-table.notes-hover:hover .ind-table-notes {
+  display: block;
+}
+
+/* Settings aplikace (Telegram, Interactive Brokers, Alpaca v záložkách) */
+.app-settings {
+  width: 520px;
+}
+
+/* Popup Předplatná dat IBKR: širší kvůli tabulkám, obsah záložky se posouvá */
+.ibkr-data-dialog {
+  width: 832px;
+}
+
+.ibkr-data-note {
+  max-width: none;
+}
+
+/* Posouvaný obsah popupu (záložky IBKR, seznam změn) */
+.ibkr-data-panel,
+.changelog-content {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+/* Text vykreslený z Markdownu (ui.markdown) v dialozích */
+.tv-markdown {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Nadpis verze v seznamu změn (## 0.1.0) */
+.tv-markdown h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+  line-height: 1.3;
+}
+
+.tv-markdown h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  line-height: 1.3;
+}
+
+.tv-markdown p,
+.tv-markdown ol,
+.tv-markdown ul {
+  margin: 0 0 10px;
+}
+
+.tv-markdown li {
+  margin-bottom: 4px;
+}
+
+/* Tabulky předplatných a trhů: tenké linky, šedé záhlaví (čitelné v obou motivech) */
+.tv-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+}
+
+.tv-markdown th,
+.tv-markdown td {
+  padding: 4px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tv-markdown th {
+  font-weight: 600;
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.tv-markdown code {
+  font-size: 12px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.16);
+}
+
+/* ---------- Replay (backtest ručních obchodů) ---------- */
+
+/* Stav dat „replay“ v nadpisu grafu (fialová tečka) */
+.legend-status.replay {
+  background: #9c27b0;
+  box-shadow: 0 0 0 3px rgba(156, 39, 176, 0.25);
+}
+
+/* Typ kurzoru grafu (atribut data-cursor-type kontejneru, jako v TradingView):
+   kříž nechává kurzor Lightweight Charts, tečka a guma mají vlastní obrázek,
+   šipka, prezentace a magie běžnou šipku; platí pro hlavní graf i panely,
+   kurzor nad kresbou / úchopem (data-cursor níže) má přednost */
+.chart-container[data-cursor-type="dot"] canvas:not(.drawing-active) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%232962ff' stroke='white' stroke-width='1.2'/%3E%3C/svg%3E") 6 6, crosshair !important;
+}
+
+.chart-container:is([data-cursor-type="arrow"], [data-cursor-type="demo"], [data-cursor-type="magic"]) canvas:not(.drawing-active) {
+  cursor: default !important;
+}
+
+.chart-container[data-cursor-type="eraser"] canvas:not(.drawing-active) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 28 28' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M16.5 5.5 23 12 13 22H8.5L5 18.5z' fill='white'/%3E%3Cpath d='M11 11l6.5 6.5' fill='none'/%3E%3C/svg%3E") 5 17, default !important;
+}
+
+/* Kurzor nad grafem v režimu kurzoru (atribut data-cursor): nad kresbou
+   ruka, nad úchopem posun / změna velikosti podle úchopu, nad čárou replaye
+   ns-resize, nad tlačítkem ✕ ruka; overlay s aktivním kreslicím nástrojem si
+   nechává crosshair */
+.lwchart-host[data-cursor="pointer"],
+.lwchart-host[data-cursor="pointer"] canvas:not(.drawing-active) {
+  cursor: pointer !important;
+}
+
+.lwchart-host[data-cursor="move"],
+.lwchart-host[data-cursor="move"] canvas:not(.drawing-active) {
+  cursor: move !important;
+}
+
+.lwchart-host[data-cursor="ns-resize"],
+.lwchart-host[data-cursor="ns-resize"] canvas:not(.drawing-active) {
+  cursor: ns-resize !important;
+}
+
+.lwchart-host[data-cursor="ew-resize"],
+.lwchart-host[data-cursor="ew-resize"] canvas:not(.drawing-active) {
+  cursor: ew-resize !important;
+}
+
+.lwchart-host[data-cursor="nwse-resize"],
+.lwchart-host[data-cursor="nwse-resize"] canvas:not(.drawing-active) {
+  cursor: nwse-resize !important;
+}
+
+.lwchart-host[data-cursor="nesw-resize"],
+.lwchart-host[data-cursor="nesw-resize"] canvas:not(.drawing-active) {
+  cursor: nesw-resize !important;
+}
+
+/* Tlačítko Replay v horní liště: s otevřenou session zvýrazněné */
+.replay-topbar-btn.replay-on {
+  color: #9c27b0;
+}
+
+/* Lišta přehrávání pod grafy */
+/* Při úzkém grafu (širší pravý panel) se lišta zalomí do dalšího řádku */
+.replay-bar {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  padding: 2px 8px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 12px;
+}
+
+.replay-bar-icon {
+  color: #9c27b0;
+  font-size: 18px;
+}
+
+.replay-name {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: inherit;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.replay-btn {
+  color: inherit;
+}
+
+.replay-play {
+  color: #2962ff;
+}
+
+.replay-select {
+  flex-shrink: 0;
+  min-width: 64px;
+  font-size: 12px;
+}
+
+/* Prvky lišty replaye se nezmenšují (lišta se při nedostatku místa zalomí) */
+.replay-bar > * {
+  flex-shrink: 0;
+}
+
+/* Pole času dne pro skok na další den (lišta replaye) */
+.replay-day-time {
+  width: 72px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+
+.replay-sep {
+  height: 22px;
+  margin: 0 4px;
+}
+
+.replay-account {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+/* Tlačítka Buy / Sell (i odeslání příkazu) v barvách TradingView */
+.replay-buy {
+  background: #2962ff !important;
+  color: #ffffff !important;
+  min-width: 56px;
+}
+
+.replay-sell {
+  background: #f23645 !important;
+  color: #ffffff !important;
+  min-width: 56px;
+}
+
+/* Barvy výsledků a stran obchodu */
+.replay-profit {
+  color: #089981;
+}
+
+.replay-loss {
+  color: #f23645;
+}
+
+.replay-side-buy {
+  color: #2962ff;
+}
+
+.replay-side-sell {
+  color: #f23645;
+}
+
+/* Spodní panel obchodů (Pozice / Příkazy / Historie / Statistiky) */
+.replay-panel {
+  position: relative;
+  /* Výšku mění posuvná horní hrana (resizers.js, proměnná --replay-panel-size) */
+  height: var(--replay-panel-size, 250px);
+  min-height: var(--replay-panel-size, 250px);
+  gap: 0 !important;
+  flex-wrap: nowrap;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.replay-panel-head {
+  align-items: center;
+  flex-wrap: nowrap;
+  padding: 0 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.replay-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: transparent !important;
+}
+
+.replay-tab-panel {
+  height: 100%;
+  overflow: auto;
+  padding: 4px 8px !important;
+}
+
+/* Tabulky panelu: řádky jako mřížka se sloupci podle druhu tabulky */
+.replay-table {
+  gap: 0 !important;
+  font-size: 12px;
+}
+
+.replay-row {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.replay-row > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replay-head {
+  color: #808080;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.replay-row:not(.replay-head):hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.replay-row-click {
+  cursor: pointer;
+}
+
+.replay-row-actions {
+  gap: 0 !important;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.replay-row-btn {
+  color: inherit;
+}
+
+.replay-cols-positions {
+  grid-template-columns: 40px 56px 56px 1fr 1fr 1fr 1.2fr 70px 130px;
+}
+
+.replay-cols-orders {
+  grid-template-columns: 40px 90px 56px 1fr 1fr 1fr 1.3fr 1.3fr 70px;
+}
+
+.replay-cols-history {
+  grid-template-columns: 40px 50px 50px 1.3fr 1fr 1.3fr 1fr 70px 1.1fr 70px 1fr 36px;
+}
+
+.replay-cols-tags {
+  grid-template-columns: 1.5fr 70px 70px 1fr 90px;
+}
+
+.replay-empty {
+  color: #808080;
+  font-size: 12px;
+  padding: 12px 4px;
+}
+
+/* Statistiky: dlaždice vlevo, křivka zůstatku a štítky vpravo */
+.replay-stats-layout {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px !important;
+}
+
+.replay-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  gap: 6px;
+  flex: 1 1 55%;
+}
+
+.replay-stat {
+  gap: 0 !important;
+  padding: 4px 8px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 4px;
+}
+
+.replay-stat-title {
+  font-size: 11px;
+  color: #808080;
+}
+
+.replay-stat-value {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-stats-side {
+  flex: 1 1 45%;
+  min-width: 260px;
+  gap: 6px !important;
+}
+
+.replay-equity {
+  width: 100%;
+  height: 160px;
+}
+
+/* Dialogy replaye */
+.replay-dialog {
+  width: 620px;
+  max-width: 95vw;
+}
+
+.replay-order-dialog {
+  width: 460px;
+  max-width: 95vw;
+}
+
+.replay-form {
+  gap: 8px !important;
+}
+
+.replay-start-row,
+.replay-qty-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px !important;
+}
+
+.replay-start-input,
+.replay-qty-row > .q-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.replay-side-toggle,
+.replay-type-toggle {
+  width: 100%;
+}
+
+.replay-order-summary {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.replay-sessions {
+  gap: 2px !important;
+}
+
+.replay-session-row {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.replay-session-row:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.replay-session-current {
+  border-left: 3px solid #9c27b0;
+}
+
+.replay-session-info {
+  cursor: pointer;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0 !important;
+}
+
+.replay-session-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Posuvné hrany panelů (resizers.js): úzký pruh na hraně, při najetí zvýrazněný */
+.pane-resizer {
+  position: absolute;
+  z-index: 20;
+  background: transparent;
+  transition: background 0.1s;
+}
+
+.pane-resizer:hover,
+.pane-resizing-x .pane-resizer-left,
+.pane-resizing-y .pane-resizer-top {
+  background: rgba(41, 98, 255, 0.5);
+}
+
+.pane-resizer-left {
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.pane-resizer-top {
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+/* Během tažení hrany kurzor nad celou stránkou a bez označování textu */
+.pane-resizing-x,
+.pane-resizing-x * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+.pane-resizing-y,
+.pane-resizing-y * {
+  cursor: ns-resize !important;
+  user-select: none !important;
+}
+
+/* Záložka Replay v pravém panelu: titulek a výsledek session v seznamu */
+.replay-sessions-title {
+  font-weight: 600;
+}
+
+.replay-session-result {
+  gap: 0 !important;
+  align-items: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Dialog O aplikaci (ikona dole v pravé liště) ---------- */
+
+.right-bar-btn.about-btn {
+  opacity: 0.7;
+}
+
+.right-bar-btn.about-btn:hover {
+  opacity: 1;
+}
+
+.about-dialog {
+  width: 460px;
+}
+
+.about-product {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px !important;
+}
+
+.about-logo {
+  font-size: 40px;
+  color: #2962ff;
+}
+
+.about-product-text {
+  gap: 0 !important;
+}
+
+.about-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.about-version,
+.about-description,
+.welcome-intro,
+.welcome-hint {
+  font-size: 13px;
+  color: #808080;
+}
+
+/* ---------- Uvítací dialog při prvním spuštění (přehled zdrojů dat) ---------- */
+
+.welcome-dialog {
+  width: 920px;
+}
+
+/* Karty zdrojů v mřížce: kolik sloupců se vejde (v plné šířce 3) */
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.welcome-card {
+  gap: 8px !important;
+  padding: 12px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.06);
+}
+
+.welcome-card-head {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px !important;
+  margin-bottom: 2px;
+}
+
+.welcome-card-icon {
+  font-size: 22px;
+  color: #2962ff;
+}
+
+.welcome-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Štítek dostupnosti: zelený = funguje hned, oranžový = potřebuje účet */
+.welcome-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.welcome-badge-ready {
+  color: #089981;
+  background: rgba(8, 153, 129, 0.15);
+}
+
+.welcome-badge-setup {
+  color: #f57c00;
+  background: rgba(245, 124, 0, 0.15);
+}
+
+.welcome-row {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+
+.welcome-row-icon {
+  font-size: 16px;
+  margin-top: 2px;
+  color: #808080;
+}
+
+.welcome-row-text {
+  gap: 0 !important;
+}
+
+.welcome-row-value {
+  font-size: 13px;
+}
+
+.welcome-hide {
+  font-size: 13px;
+}
+
+/* Tlačítko Přehled zdrojů dat v Settings aplikace */
+.settings-welcome-btn {
+  align-self: flex-start;
+  color: #2962ff;
+}
+
+/* Odkazy na stránky s údaji v záložkách Settings aplikace („popisek: URL“) */
+.settings-links {
+  gap: 2px !important;
+  margin-bottom: 8px;
+}
+
+.settings-link-row {
+  gap: 6px !important;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.settings-link {
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.about-links {
+  gap: 16px !important;
+}
+
+/* cursor kvůli odkazu bez URL, který otevírá dialog (Seznam změn) */
+.about-link {
+  color: #2962ff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.about-link:hover {
+  text-decoration: underline;
+}
+
+/* Popup Seznam změn (obsah se posouvá jako záložky IBKR) */
+.changelog-dialog {
+  width: 640px;
+}
+
+.about-grid {
+  column-gap: 16px;
+  row-gap: 4px;
+  font-size: 13px;
+}
+
+.about-key {
+  color: #808080;
+  white-space: nowrap;
+}
+
+.about-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ---------- Lišta kresby (vybraná kresba / aktivní nástroj) ---------- */
+
+/* Ikona s barevným proužkem pod ní (barva čáry a textu jako v TradingView) */
+.drawing-bar-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.drawing-bar-color .tv-icon-wrap {
+  width: 22px;
+  height: 22px;
+}
+
+.drawing-bar-colorbar {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* Tlačítko šířky čáry: náhled čáry a hodnota v px */
+.fav-tool.drawing-bar-width {
+  width: auto;
+  gap: 2px;
+  padding: 0 6px 0 2px;
+}
+
+.drawing-bar-label {
+  font-size: 13px;
+}
+
+/* Koš u uložené šablony v nabídce: vpravo, viditelný při najetí na řádek */
+.drawing-contextmenu-action {
+  width: 20px;
+  height: 20px;
+  margin-left: 12px;
+  color: #808080;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drawing-contextmenu-item:hover > .drawing-contextmenu-action {
+  opacity: 0.8;
+}
+
+.drawing-contextmenu-action:hover {
+  opacity: 1 !important;
+  color: #f23645;
+}
+
+/* Záložka Text popisku čáry: zarovnání svisle a vodorovně vedle sebe */
+.label-align-row {
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+
+.label-align {
+  min-width: 110px;
+}
